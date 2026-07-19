@@ -1,0 +1,8 @@
+{
+  "name": "George prihlásenie – Česká spořitelna",
+  "description": "Interaktívny simulátor bezpečného prihlásenia pre George Česká spořitelna.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

